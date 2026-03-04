@@ -22,56 +22,34 @@ jobs:
         
     - name: Install dependencies
       run: |
-        pip install pyinstaller openpyxl
-        pip install PyQt6 PyQt6-Qt6 PyQt6-sip
+        pip install pyinstaller openpyxl PyQt6 PyQt6-Qt6 PyQt6-sip
+        
+    - name: Create build script
+      run: |
+        @'
+        import PyInstaller.__main__
+        import os
+        
+        PyInstaller.__main__.run([
+            'warehouse_label_studio.py',
+            '--name=WarehouseLabelStudio',
+            '--onefile',
+            '--windowed',
+            '--collect-all=PyQt6',
+            '--collect-all=openpyxl',
+            '--add-data=test_labels.xlsx;.',
+            '--hidden-import=PyQt6',
+            '--hidden-import=PyQt6.QtCore',
+            '--hidden-import=PyQt6.QtGui',
+            '--hidden-import=PyQt6.QtWidgets',
+            '--hidden-import=PyQt6.QtPrintSupport',
+            '--hidden-import=openpyxl',
+            '--clean'
+        ])
+        '@ | Out-File -FilePath build.py -Encoding utf8
         
     - name: Build executable
-      run: |
-        echo "import sys
-        from PyQt6.QtCore import QT_VERSION_STR
-
-        block_cipher = None
-
-        a = Analysis(
-            ['warehouse_label_studio.py'],
-            pathex=[],
-            binaries=[],
-            datas=[('test_labels.xlsx', '.')],
-            hiddenimports=['PyQt6','openpyxl'],
-            hookspath=[],
-            hooksconfig={},
-            runtime_hooks=[],
-            excludes=[],
-            win_no_prefer_redirects=False,
-            win_private_assemblies=False,
-            cipher=block_cipher,
-            noarchive=False,
-        )
-
-        pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
-
-        exe = EXE(
-            pyz,
-            a.scripts,
-            a.binaries,
-            a.zipfiles,
-            a.datas,
-            [],
-            name='WarehouseLabelStudio',
-            debug=False,
-            bootloader_ignore_signals=False,
-            strip=False,
-            upx=True,
-            console=False,
-            disable_windowed_traceback=False,
-            argv_emulation=False,
-            target_arch=None,
-            codesign_identity=None,
-            entitlements_file=None,
-            icon=None,
-        )" > build.spec
-        
-        pyinstaller build.spec
+      run: python build.py
         
     - name: Upload artifact
       uses: actions/upload-artifact@v4

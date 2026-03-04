@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+venv/
+warehouse_labels_venv/
+dist/
+build/
+*.spec
+.DS_Store
+*.pdf

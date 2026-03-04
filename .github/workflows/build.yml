@@ -1,0 +1,80 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        
+    - name: Install dependencies
+      run: |
+        pip install pyinstaller openpyxl
+        pip install PyQt6 PyQt6-Qt6 PyQt6-sip
+        
+    - name: Build executable
+      run: |
+        echo "import sys
+        from PyQt6.QtCore import QT_VERSION_STR
+
+        block_cipher = None
+
+        a = Analysis(
+            ['warehouse_label_studio.py'],
+            pathex=[],
+            binaries=[],
+            datas=[('test_labels.xlsx', '.')],
+            hiddenimports=['PyQt6','openpyxl'],
+            hookspath=[],
+            hooksconfig={},
+            runtime_hooks=[],
+            excludes=[],
+            win_no_prefer_redirects=False,
+            win_private_assemblies=False,
+            cipher=block_cipher,
+            noarchive=False,
+        )
+
+        pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+
+        exe = EXE(
+            pyz,
+            a.scripts,
+            a.binaries,
+            a.zipfiles,
+            a.datas,
+            [],
+            name='WarehouseLabelStudio',
+            debug=False,
+            bootloader_ignore_signals=False,
+            strip=False,
+            upx=True,
+            console=False,
+            disable_windowed_traceback=False,
+            argv_emulation=False,
+            target_arch=None,
+            codesign_identity=None,
+            entitlements_file=None,
+            icon=None,
+        )" > build.spec
+        
+        pyinstaller build.spec
+        
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: WarehouseLabelStudio-Windows
+        path: dist/WarehouseLabelStudio.exe
